@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>旅のしおり — 家族旅行プランナー</title>
+  <meta name="description" content="行きたい場所をためて、計画を立てて、テーブルや地図で見返せる家族旅行プランナー。" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="旅のしおり" />
+
+  <!-- Leaflet (地図) — ローカル同梱でオフライン対応 -->
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="" width="28" height="28" />
+      <div>
+        <h1>旅のしおり</h1>
+        <p class="tagline">行きたい場所をためて、計画して、見返す</p>
+      </div>
+    </div>
+    <button id="addBtn" class="btn btn-primary" type="button">＋ 追加</button>
+  </header>
+
+  <!-- 集計サマリー -->
+  <section id="summary" class="summary" aria-label="集計"></section>
+
+  <!-- フィルター・検索 -->
+  <section class="toolbar">
+    <input id="search" class="search" type="search" placeholder="名前・エリア・メモを検索" aria-label="検索" />
+    <div id="statusFilters" class="chip-row" role="group" aria-label="ステータスで絞り込み"></div>
+    <div class="toolbar-right">
+      <select id="categoryFilter" class="select" aria-label="分類で絞り込み">
+        <option value="">すべての分類</option>
+      </select>
+      <select id="sortSelect" class="select" aria-label="並び替え">
+        <option value="updated">更新が新しい順</option>
+        <option value="created">追加が新しい順</option>
+        <option value="name">名前順</option>
+        <option value="status">ステータス順</option>
+        <option value="budget">予算が高い順</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ビュー切り替え -->
+  <nav class="view-tabs" role="tablist" aria-label="表示切り替え">
+    <button class="view-tab is-active" data-view="cards" role="tab" type="button">カード</button>
+    <button class="view-tab" data-view="table" role="tab" type="button">テーブル</button>
+    <button class="view-tab" data-view="map" role="tab" type="button">地図</button>
+  </nav>
+
+  <main class="content">
+    <div id="view-cards" class="view"></div>
+    <div id="view-table" class="view hidden"></div>
+    <div id="view-map" class="view hidden">
+      <div id="map"></div>
+      <p id="mapNote" class="map-note"></p>
+    </div>
+  </main>
+
+  <!-- フッターアクション -->
+  <footer class="app-footer">
+    <button id="exportBtn" class="btn btn-ghost" type="button">エクスポート</button>
+    <button id="importBtn" class="btn btn-ghost" type="button">インポート</button>
+    <button id="installBtn" class="btn btn-ghost hidden" type="button">アプリを追加</button>
+    <span class="footer-note">データは端末内に保存されます</span>
+  </footer>
+
+  <!-- 追加・編集モーダル -->
+  <dialog id="formDialog" class="dialog">
+    <form id="placeForm" method="dialog" class="form">
+      <div class="dialog-head">
+        <h2 id="formTitle">行き先を追加</h2>
+        <button type="button" class="icon-btn" data-close aria-label="閉じる">✕</button>
+      </div>
+      <div class="form-grid">
+        <label class="field col-2">
+          <span>名前 <em>*</em></span>
+          <input name="name" required placeholder="例: 白浜アドベンチャーワールド" />
+        </label>
+        <label class="field">
+          <span>分類</span>
+          <select name="category" id="formCategory"></select>
+        </label>
+        <label class="field">
+          <span>ステータス</span>
+          <select name="status" id="formStatus"></select>
+        </label>
+        <label class="field col-2">
+          <span>エリア</span>
+          <div class="inline">
+            <input name="area" id="formArea" placeholder="例: 和歌山県 白浜町" />
+            <button type="button" id="geocodeBtn" class="btn btn-ghost small">座標取得</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>緯度 (lat)</span>
+          <input name="lat" id="formLat" inputmode="decimal" placeholder="33.6733" />
+        </label>
+        <label class="field">
+          <span>経度 (lng)</span>
+          <input name="lng" id="formLng" inputmode="decimal" placeholder="135.3486" />
+        </label>
+        <label class="field">
+          <span>泊数</span>
+          <input name="nights" type="number" min="0" step="1" placeholder="1" />
+        </label>
+        <label class="field">
+          <span>概算予算 (円)</span>
+          <input name="budget" type="number" min="0" step="1000" placeholder="40000" />
+        </label>
+        <label class="field">
+          <span>おすすめ時期</span>
+          <input name="season" placeholder="例: 春・秋" />
+        </label>
+        <label class="field checkbox">
+          <input type="checkbox" name="withKids" />
+          <span>子連れにおすすめ</span>
+        </label>
+        <label class="field col-2">
+          <span>アクセス</span>
+          <input name="access" placeholder="例: 新大阪から特急で約2.5時間" />
+        </label>
+        <label class="field col-2">
+          <span>公式サイト / 参考URL</span>
+          <input name="url" type="url" placeholder="https://..." />
+        </label>
+        <label class="field col-2">
+          <span>メモ</span>
+          <textarea name="notes" rows="3" placeholder="見どころ・気になったこと・周辺情報など"></textarea>
+        </label>
+        <label class="field col-2">
+          <span>やることリスト(1行ずつ)</span>
+          <textarea name="todos" rows="3" placeholder="宿を予約&#10;チケットを事前購入"></textarea>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="deleteBtn" class="btn btn-danger hidden">削除</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>キャンセル</button>
+        <button type="submit" class="btn btn-primary">保存</button>
+      </div>
+      <input type="hidden" name="id" />
+    </form>
+  </dialog>
+
+  <!-- 詳細モーダル -->
+  <dialog id="detailDialog" class="dialog">
+    <div id="detailBody" class="detail"></div>
+  </dialog>
+
+  <!-- インポート用モーダル -->
+  <dialog id="importDialog" class="dialog">
+    <div class="form">
+      <div class="dialog-head">
+        <h2>インポート</h2>
+        <button type="button" class="icon-btn" data-close aria-label="閉じる">✕</button>
+      </div>
+      <p class="hint">エクスポートしたJSON、またはこのスレで作ってもらったJSONを貼り付けてください。</p>
+      <textarea id="importText" class="import-text" rows="10" placeholder='[ { "name": "...", "lat": 33.6, "lng": 135.3 } ]'></textarea>
+      <label class="field checkbox"><input type="checkbox" id="importReplace" /><span>既存データを置き換える</span></label>
+      <div class="dialog-actions">
+        <label class="btn btn-ghost file-btn">ファイルを選択<input type="file" id="importFile" accept="application/json,.json" hidden /></label>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close>キャンセル</button>
+        <button type="button" id="importConfirm" class="btn btn-primary">取り込む</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
