@@ -2,7 +2,7 @@
 import {
   CATEGORIES, STATUSES, statusLabel, statusColor,
   loadAll, saveAll, upsert, remove, normalize,
-  exportJSON, importJSON, seedData, loadSettings, saveSettings,
+  exportJSON, importJSON, mergeByName, seedData, loadSettings, saveSettings,
 } from './store.js';
 import { ensureMap, renderMarkers, invalidate } from './map.js';
 
@@ -416,6 +416,27 @@ function doImport() {
   }
 }
 
+// プリセット(バンドルJSON)を名前重複を避けて取り込む
+async function loadPreset(path, btn) {
+  const prev = btn.textContent;
+  btn.disabled = true; btn.textContent = '読み込み中…';
+  try {
+    const res = await fetch(path, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const arr = await res.json();
+    places = places.slice();
+    const { added, skipped } = mergeByName(places, arr);
+    $('#importDialog').close();
+    buildCategoryFilter();
+    render();
+    toast(added > 0 ? `${added}件を追加しました${skipped ? `(${skipped}件は既存)` : ''}` : 'すべて登録済みでした');
+  } catch (e) {
+    toast('プリセットの読み込みに失敗: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = prev;
+  }
+}
+
 // ---------- 設定保存 ----------
 function persistSettings() {
   saveSettings({ view: state.view, status: Array.from(state.status), sort: state.sort });
@@ -478,6 +499,7 @@ function bindEvents() {
   $('#exportBtn').onclick = doExport;
   $('#importBtn').onclick = () => $('#importDialog').showModal();
   $('#importConfirm').onclick = doImport;
+  $('#presetSentoBtn').onclick = (e) => loadPreset('./presets/tokyo-sento.json', e.currentTarget);
   $('#importFile').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (file) $('#importText').value = await file.text();

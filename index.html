@@ -164,8 +164,15 @@
         <h2>インポート</h2>
         <button type="button" class="icon-btn" data-close aria-label="閉じる">✕</button>
       </div>
-      <p class="hint">エクスポートしたJSON、またはこのスレで作ってもらったJSONを貼り付けてください。</p>
-      <textarea id="importText" class="import-text" rows="10" placeholder='[ { "name": "...", "lat": 33.6, "lng": 135.3 } ]'></textarea>
+      <div class="preset-box">
+        <div>
+          <strong>おすすめプリセット</strong>
+          <p class="hint" style="margin:2px 0 0">東京のリノベ銭湯＋ちょもらんま酒場をまとめて追加(重複はスキップ)。</p>
+        </div>
+        <button type="button" id="presetSentoBtn" class="btn btn-primary small">銭湯を追加</button>
+      </div>
+      <p class="hint">または、エクスポートしたJSON／このスレで作ってもらったJSONを貼り付けてください。</p>
+      <textarea id="importText" class="import-text" rows="8" placeholder='[ { "name": "...", "lat": 33.6, "lng": 135.3 } ]'></textarea>
       <label class="field checkbox"><input type="checkbox" id="importReplace" /><span>既存データを置き換える</span></label>
       <div class="dialog-actions">
         <label class="btn btn-ghost file-btn">ファイルを選択<input type="file" id="importFile" accept="application/json,.json" hidden /></label>

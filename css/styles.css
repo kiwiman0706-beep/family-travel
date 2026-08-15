@@ -212,6 +212,9 @@ a { color: var(--primary); }
 .dialog-actions { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
 .spacer { flex: 1; }
 .hint { font-size: .82rem; color: var(--text-soft); margin-bottom: 10px; }
+.preset-box { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); margin-bottom: 12px; }
+.preset-box strong { font-size: .9rem; }
+.preset-box .btn { flex: 0 0 auto; white-space: nowrap; }
 .import-text { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); color: var(--text); }
 .file-btn { cursor: pointer; }
 

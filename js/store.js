@@ -9,6 +9,7 @@ export const CATEGORIES = [
   'テーマパーク',
   '動物園・水族館',
   '温泉',
+  '銭湯',
   '自然・景勝',
   'グルメ',
   '宿・ホテル',
@@ -115,6 +116,23 @@ export function importJSON(list, text, { replace = false } = {}) {
   }
   saveAll(list);
   return list;
+}
+
+// プリセット等を「名前で重複を避けて」取り込む。既存にない名前だけ追加する。
+// 戻り値: { list, added, skipped }
+export function mergeByName(list, incomingArr) {
+  if (!Array.isArray(incomingArr)) throw new Error('配列を指定してください');
+  const existingNames = new Set(list.map(x => (x.name || '').trim()));
+  let added = 0, skipped = 0;
+  for (const item of incomingArr) {
+    const p = normalize(item);
+    if (existingNames.has(p.name.trim())) { skipped++; continue; }
+    list.push(p);
+    existingNames.add(p.name.trim());
+    added++;
+  }
+  saveAll(list);
+  return { list, added, skipped };
 }
 
 // 設定(表示中のビューなど)

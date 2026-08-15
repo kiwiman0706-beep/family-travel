@@ -1,5 +1,5 @@
 // サービスワーカー: アプリシェルをキャッシュしてオフライン起動を可能にする。
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = 'tabinoshiori-app-' + VERSION;
 const RUNTIME_CACHE = 'tabinoshiori-runtime-' + VERSION;
 
@@ -11,6 +11,7 @@ const APP_SHELL = [
   './js/app.js',
   './js/store.js',
   './js/map.js',
+  './presets/tokyo-sento.json',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './vendor/leaflet/images/marker-icon.png',
